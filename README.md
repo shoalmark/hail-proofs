@@ -198,3 +198,8 @@ python3 -I -B scripts/run_oracle.py \
 enforces that **every** public `theorem` under `HailProofs/*.lean` is listed in `Audit.lean`,
 runs `lake env lean Audit.lean`, and verifies that all 150 public theorems depend only on
 Lean's standard foundational axioms (`propext`, `Classical.choice`, `Quot.sound`).
+
+## License
+
+Dual-licensed under `Apache-2.0 OR MIT`, at your option: [LICENSE-APACHE](LICENSE-APACHE),
+[LICENSE-MIT](LICENSE-MIT), and [NOTICE](NOTICE).
