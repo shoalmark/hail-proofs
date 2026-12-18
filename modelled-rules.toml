@@ -1,7 +1,7 @@
 # Explicit rule-coverage manifest for `hail-proofs` (`rules-version = 1`).
 #
-# Written BEFORE running `scripts/run_oracle.py` against the joined `hail-2`
-# record vector suite (SHA256SUMS-owed-cases-joined: 545d514b).
+# Written BEFORE running `scripts/run_oracle.py` against the published `hail-2`
+# record vector suite (shoalmark/hail-vectors@v0.2.0, SHA256SUMS-hail-2: 314852aa).
 #
 # Partition basis (derived strictly from `rules-1.toml` area structure and
 # what `HailProofs/Oracle.lean` + Kernels 1-4 model, NOT from which cases pass):
@@ -20,8 +20,8 @@
 
 [meta]
 rules-version = 1
-vector-suite-sums = "SHA256SUMS-owed-cases-joined"
-vector-suite-sha256 = "545d514bdcc7aab64c4876b65e3cc16c120a007ced8ef4c559fb841ff062b6da"
+vector-suite-sums = "SHA256SUMS-hail-2"
+vector-suite-sha256 = "314852aa443127c5ed0b2a5a978a9965496e44a1bb23cdba15fea972a5ce897a"
 
 [modelled]
 area-1-record-and-governance = [

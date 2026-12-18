@@ -27,8 +27,8 @@ boundary between what is machine-checked and what is not:
   - **Differential conformance on the compiled Lean 4 executable oracle (`hail-oracle`):**
     checked by `scripts/run_oracle.py` against the pre-declared rule manifest
     [`modelled-rules.toml`](modelled-rules.toml), holding **616 out of 786** record cases in
-    the joined `hail-2` vector suite (`SHA256SUMS-owed-cases-joined`, SHA-256
-    `545d514bdcc7aab64c4876b65e3cc16c120a007ced8ef4c559fb841ff062b6da`, prefix `545d514b`).
+    the published `hail-2` vector suite (`shoalmark/hail-vectors@v0.2.0`, `SHA256SUMS-hail-2`, SHA-256
+    `314852aa443127c5ed0b2a5a978a9965496e44a1bb23cdba15fea972a5ce897a`, prefix `314852aa`).
 - **What is NOT proved yet (explicitly outside this release's formal scope):**
   - **Areas 4 and 5 of `rules-1.toml` (23 rules, 161 record cases) are NOT modelled yet** in
     `Oracle.lean` or Kernels 1–4: code review/submissions/verdicts/merge-claims (Area 4) and
@@ -50,9 +50,9 @@ boundary between what is machine-checked and what is not:
 
 ## Record Vector Coverage (`616 / 786` Held)
 
-Suite: `shoalmark/hail-vectors` (`hail-2/record`), verified against
-`SHA256SUMS-owed-cases-joined` (`545d514bdcc7aab64c4876b65e3cc16c120a007ced8ef4c559fb841ff062b6da`,
-prefix `545d514b`, **786** record cases across **111** rules).
+Suite: `shoalmark/hail-vectors@v0.2.0` (`hail-2/record`), verified against
+`SHA256SUMS-hail-2` (`314852aa443127c5ed0b2a5a978a9965496e44a1bb23cdba15fea972a5ce897a`,
+prefix `314852aa`, **786** record cases across **111** rules).
 
 The rule partition in [`modelled-rules.toml`](modelled-rules.toml) is written before the run
 from the Areas 1–3 vs. Areas 4–5 boundary of `rules-1.toml` (never derived from which cases
