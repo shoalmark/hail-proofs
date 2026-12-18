@@ -1,0 +1,10 @@
+name = "hail-proofs"
+version = "0.1.0"
+defaultTargets = ["HailProofs", "hail-oracle"]
+
+[[lean_lib]]
+name = "HailProofs"
+
+[[lean_exe]]
+name = "hail-oracle"
+root = "Main"

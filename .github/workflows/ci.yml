@@ -1,0 +1,114 @@
+name: ci
+
+# Only GitHub's own actions are allowed in this repository, pinned by commit:
+# actions/checkout v7.0.1 and actions/cache v6.1.0.
+# Lean is downloaded directly from the pinned leanprover/lean4 release and checked by SHA-256.
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  LEAN_TOOLCHAIN_EXPECTED: leanprover/lean4:v4.36.0
+  LEAN_VERSION: 4.36.0
+  LEAN_LINUX_SHA256: 2b7ab1ed8b92d2e6abfaf41344823b510064dbc9c0260cac73eb496ab2dea6eb
+  HAIL_SPEC_REF: v0.2.0
+  HAIL_VECTORS_REF: v0.2.0
+
+jobs:
+  proofs:
+    name: lake build + axiom audit
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Verify lean-toolchain pin
+        shell: bash
+        run: |
+          actual="$(tr -d '\r\n' < lean-toolchain)"
+          if [ "$actual" != "$LEAN_TOOLCHAIN_EXPECTED" ]; then
+            echo "::error::lean-toolchain is '$actual', expected '$LEAN_TOOLCHAIN_EXPECTED' (update CI SHA-256 pin together with lean-toolchain)"
+            exit 1
+          fi
+
+      - id: lean-cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.local/lean-toolchain
+          key: lean-${{ env.LEAN_VERSION }}-linux-${{ env.LEAN_LINUX_SHA256 }}
+
+      - name: Install pinned Lean toolchain
+        if: steps.lean-cache.outputs.cache-hit != 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          lean_dir="$HOME/.local/lean-toolchain"
+          rm -rf "$lean_dir"
+          mkdir -p "$lean_dir"
+          archive="$RUNNER_TEMP/lean-${LEAN_VERSION}-linux.tar.zst"
+          curl --fail --location --silent --show-error --output "$archive" \
+            "https://github.com/leanprover/lean4/releases/download/v${LEAN_VERSION}/lean-${LEAN_VERSION}-linux.tar.zst"
+          echo "${LEAN_LINUX_SHA256}  ${archive}" | sha256sum --check --strict
+          tar --zstd -xf "$archive" -C "$lean_dir"
+          rm -f "$archive"
+
+      - if: steps.lean-cache.outputs.cache-hit != 'true' && github.ref == 'refs/heads/main'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.local/lean-toolchain
+          key: lean-${{ env.LEAN_VERSION }}-linux-${{ env.LEAN_LINUX_SHA256 }}
+
+      - name: Add Lean toolchain to PATH
+        shell: bash
+        run: |
+          set -euo pipefail
+          bin_dir="$(find "$HOME/.local/lean-toolchain" -maxdepth 2 -type d -name bin | head -n 1)"
+          [ -n "$bin_dir" ] && [ -x "$bin_dir/lean" ] && [ -x "$bin_dir/lake" ]
+          echo "$bin_dir" >> "$GITHUB_PATH"
+
+      - name: Toolchain versions
+        run: |
+          lean --version
+          lake --version
+
+      - name: lake build
+        run: lake build
+
+      - name: Executable oracle self-test
+        run: .lake/build/bin/hail-oracle --self-test
+
+      - name: Static hygiene and axiom audit
+        run: python3 -I scripts/check_audit.py
+
+      - name: Checkout pinned shoalmark/hail spec
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: shoalmark/hail
+          ref: ${{ env.HAIL_SPEC_REF }}
+          path: .ci-deps/hail
+          persist-credentials: false
+
+      - name: Checkout pinned shoalmark/hail-vectors suite
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: shoalmark/hail-vectors
+          ref: ${{ env.HAIL_VECTORS_REF }}
+          path: .ci-deps/hail-vectors
+          persist-credentials: false
+
+      - name: Run Lean 4 oracle against modelled-rules.toml vectors
+        run: |
+          python3 -I -B scripts/run_oracle.py \
+            --spec .ci-deps/hail/spec \
+            --vectors .ci-deps/hail-vectors/hail-2 \
+            --rules-manifest modelled-rules.toml

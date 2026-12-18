@@ -1,0 +1,176 @@
+# Explicit rule-coverage manifest for `hail-proofs` (`rules-version = 1`).
+#
+# Written BEFORE running `scripts/run_oracle.py` against the joined `hail-2`
+# record vector suite (SHA256SUMS-owed-cases-joined: 545d514b).
+#
+# Partition basis (derived strictly from `rules-1.toml` area structure and
+# what `HailProofs/Oracle.lean` + Kernels 1-4 model, NOT from which cases pass):
+# - `modelled`: Areas 1, 2, and 3 (governing chain, keys, self-governance,
+#   cover/vouching, matters, asks/decisions, stops, presence, withdrawal,
+#   take-up, owed, claims, sessions, usage checkpoints, and
+#   `amendment-filers-and-cap`).
+# - `unmodelled`: Areas 4 and 5 (review/submissions/verdicts/merge-claims,
+#   redactions/tombstones, record tree layout/path checks, merge commits,
+#   file-mutation checks, profiles, asset pictures, and history-rewrite pin).
+#
+# `scripts/run_oracle.py` fails closed if any rule present in `<vectors>/record/`
+# is missing from both `modelled` and `unmodelled`, or if any case of a rule in
+# `modelled` fails (unless explicitly named in `[exceptions]` and documented
+# singly in `README.md` with its exact reason).
+
+[meta]
+rules-version = 1
+vector-suite-sums = "SHA256SUMS-owed-cases-joined"
+vector-suite-sha256 = "545d514bdcc7aab64c4876b65e3cc16c120a007ced8ef4c559fb841ff062b6da"
+
+[modelled]
+area-1-record-and-governance = [
+  "define.landing",
+  "define.ancestors",
+  "define.own-reading",
+  "define.lands-once",
+  "define.later-version",
+  "define.first-not-judged",
+  "define.replay-result",
+  "define.signature",
+  "define.signature-security-key",
+  "define.key-of-a-block",
+  "define.signs",
+  "define.proof-of-possession",
+  "define.governing-state",
+  "define.active-keys",
+  "define.retirement",
+  "define.revocation",
+  "define.falls",
+  "rule.genesis",
+  "define.record-id",
+  "define.pin",
+  "rule.governance",
+  "define.has-cover",
+  "define.cover-kept",
+  "define.no-tie",
+  "rule.self",
+  "define.self-no-tie",
+]
+
+area-2-cover-and-vouching = [
+  "define.namespace-of-a-marker",
+  "define.name-of-a-file",
+  "define.committer",
+  "define.signer",
+  "rule.cover",
+  "define.covered",
+  "define.vouched",
+  "define.signed-directly",
+  "define.cover-falls",
+]
+
+area-3-matters = [
+  "define.matter",
+  "define.matters-there",
+  "define.matter-does",
+  "define.grant-in-force",
+  "define.matter-known",
+  "define.collaborator-scope",
+  "define.matter-act-in-force",
+  "define.copy-asks-nothing",
+  "rule.matter",
+]
+
+area-3-asks-decisions-and-owed = [
+  "define.ask-for-a-decision",
+  "define.asks-there",
+  "define.turns",
+  "define.decider",
+  "define.decision-does",
+  "define.close-tie",
+  "define.expires",
+  "define.expire-may",
+  "define.grant-reach",
+  "define.holds",
+  "define.holds-message",
+  "define.holds-answer",
+  "define.holds-warn",
+  "define.holds-owner",
+  "define.holds-brief",
+  "define.holds-stop",
+  "define.stop-act-in-force",
+  "define.stop-does",
+  "define.presence",
+  "define.withdrawal",
+  "define.ask-teams",
+  "define.taken-up",
+  "define.addressees",
+  "define.owed",
+  "define.owed-closes",
+  "define.claim",
+  "rule.decision",
+  "rule.expire",
+  "rule.claim",
+  "rule.stop",
+  "rule.presence",
+  "rule.withdrawal",
+  "rule.take-up",
+]
+
+area-3-sessions-and-usage = [
+  "define.sessions-there",
+  "define.session-does",
+  "define.wake",
+  "define.session-ends-with",
+  "define.usage-may",
+  "define.usage-does",
+  "define.usage-adds",
+  "rule.start",
+  "rule.session",
+  "rule.forced-end",
+  "rule.usage",
+]
+
+[unmodelled]
+area-4-review-and-merge = [
+  "define.pins-a-head",
+  "define.submission-does",
+  "define.verdict-on",
+  "define.verdict-in-force",
+  "define.merge-claim",
+  "define.merge-claim-fits",
+  "define.merge-claim-open",
+  "define.names-void",
+  "rule.submission",
+  "rule.verdict",
+  "rule.merge-claim",
+]
+
+area-5-redaction-and-record-tree = [
+  "rule.redaction",
+  "define.redaction-once",
+  "define.redaction-does",
+  "define.tombstone",
+  "define.path-of-a-hail",
+  "define.at-its-path",
+  "define.merge-in-a-record",
+  "define.never-changes",
+  "rule.profile",
+  "define.profile-does",
+  "define.picture-not-read",
+  "define.pin-head",
+]
+
+[exceptions]
+# Singly named cases of a listed modelled rule that the Lean 4 oracle does not
+# hold because each exercises a cross-area interaction with unmodelled Area 4
+# (review/submissions/verdicts/merge-claims) or Area 5 (redactions/tombstones
+# and record tree path checks). Every exception is still run by `run_oracle.py`
+# and verified to be genuinely unheld (fail-closed against stale exceptions),
+# and each is named singly in `README.md` with its reason.
+
+first-hail-of-a-record-under-the-folder-of-another-day = "rule.genesis case whose first hail lies at a mismatched date folder; requires unmodelled Area 5 `define.at-its-path` (`h-path-mismatch`) before genesis check."
+of-two-files-of-one-commit-the-first-path-holds-the-id-wrong-as-it-is = "define.lands-once case whose first path-ordered file lies at a mismatched date folder; requires unmodelled Area 5 `define.at-its-path` (`h-path-mismatch`)."
+tombstone-that-is-the-second-file-of-its-id = "define.lands-once case combining redaction (`h-redacted`) with a later tombstone file; requires unmodelled Area 5 `rule.redaction` and `define.tombstone`."
+redaction-signed-in-its-namespace = "define.namespace-of-a-marker case verifying REDACTION in `hail-governance` and its `h-redacted` effect on the target hail; `Oracle.lean` checks the namespace but does not model Area 5 `rule.redaction` / `define.redaction-does`."
+submission-unsigned-where-signing-is-optional = "rule.cover case where an unsigned REQUEST pins a head under optional signing; requires unmodelled Area 4 `define.pins-a-head`."
+submission-vouched-for = "rule.cover case where a vouched REQUEST pins a head and must fail `h-verdict-independence`; requires unmodelled Area 4 `define.pins-a-head`."
+merge-claim-vouched-for = "rule.cover case where a vouched WILCO naming a VERDICT must fail `h-verdict-independence`; requires unmodelled Area 4 `define.merge-claim`."
+turns-run-through-a-file-void-by-its-own-reading = "define.ancestors case whose assertion checks `h-merge-claim-spent` after a submission withdrawal two turns earlier; requires unmodelled Area 4 `rule.submission` and `rule.merge-claim`."
+verdict-closes-what-its-sender-owes-for-the-submission = "define.owed-closes case where a standing VERDICT closes what its sender owes on a submission; requires unmodelled Area 4 `rule.submission` and `define.verdict-in-force`."
